@@ -6,8 +6,7 @@ import org.hibernate.service.spi.ServiceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import com.example.CU03.dto.ConductorDTO;
-import com.example.CU03.service.service.ConductorService;
+
 
 import java.util.List;
 @Slf4j

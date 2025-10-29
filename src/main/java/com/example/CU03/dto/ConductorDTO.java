@@ -15,5 +15,4 @@ public class ConductorDTO {
     private String apellido;
     private Integer telefono;
     private String licencia;
-    private List<ServicioVehiculoDTO> servicioVehiculoDTO;
 }

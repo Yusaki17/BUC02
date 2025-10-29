@@ -4,6 +4,11 @@ import com.example.CU03.controller.exceptions.ResourceNotFoundException;
 import com.example.CU03.dto.VehiculoDTO;
 import com.example.CU03.entity.DetalleServicio;
 import com.example.CU03.entity.UbicacionGPS;
+import com.example.CU03.entity.Vehiculo;
+import com.example.CU03.mapper.TiendaMapper;
+import com.example.CU03.mapper.VehiculoMapper;
+import com.example.CU03.repository.TiendaRepository;
+import com.example.CU03.repository.VehiculoRepository;
 import com.example.CU03.service.service.VehiculoService;
 import org.hibernate.service.spi.ServiceException;
 import org.springframework.stereotype.Service;
@@ -11,42 +16,52 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 @Service
 public class VehiculoServiceImpl implements VehiculoService {
+    private VehiculoRepository vehiculoRepository;
+    private VehiculoMapper vehiculoMapper;
+
+    public VehiculoServiceImpl(VehiculoMapper vehiculoMapper, VehiculoRepository vehiculoRepository){
+        this.vehiculoMapper = vehiculoMapper;
+        this.vehiculoRepository = vehiculoRepository;
+    }
+
+
     @Override
     public VehiculoDTO create(VehiculoDTO vehiculoDTO) throws ServiceException {
         try {
-            UbicacionGPS ubicacionGPS = ubicacionGPSMapper.toEntity(ubicacionGPSDTO);
-            UbicacionGPS ubicacionGPSSaved = ubicacionGPSRepository.save(ubicacionGPS);
-            return ubicacionGPSMapper.toDTO(ubicacionGPSSaved);
+            Vehiculo vehiculo = vehiculoMapper.toEntity(vehiculoDTO);
+            Vehiculo vehiculoSaved = vehiculoRepository.save(vehiculo);
+            return vehiculoMapper.toDTO(vehiculoSaved);
         } catch (Exception e) {
-            throw new ServiceException("Error al crear ubicacionGPS", e);
+            throw new ServiceException("Error al crear Vehiculo", e);
         }
     }
 
     @Override
     public VehiculoDTO update(Long aLong, VehiculoDTO vehiculoDTO) throws ServiceException {
         try {
-            UbicacionGPS ubicacionGPS = ubicacionGPSRepository.findById(aLong).orElseThrow(() -> new ResourceNotFoundException("UbicacionGPS no encontrada"));
-            ubicacionGPS.setDistrito(ubicacionGPSDTO.getDistrito());
-            ubicacionGPS.setCordenadas(ubicacionGPSDTO.getCordenadas());
-            ubicacionGPS.setDireccion(ubicacionGPSDTO.getDireccion());
-            UbicacionGPS ubicacionGPSUpdate = ubicacionGPSRepository.save(ubicacionGPS);
-            return ubicacionGPSMapper.toDTO(ubicacionGPSUpdate);
+            Vehiculo vehiculo = vehiculoRepository.findById(aLong).orElseThrow(() -> new ResourceNotFoundException("vehiculo no encontrada"));
+            vehiculo.setMarca(vehiculoDTO.getMarca());
+            vehiculo.setModelo(vehiculoDTO.getModelo());
+            vehiculo.setPlaca(vehiculoDTO.getPlaca());
+            vehiculo.setCapacidad(vehiculoDTO.getCapacidad());
+            Vehiculo vehiculoUpdate = vehiculoRepository.save(vehiculo);
+            return vehiculoMapper.toDTO(vehiculoUpdate);
         } catch (ResourceNotFoundException e) {
             throw (e);
         }catch (Exception e) {
-            throw new ServiceException("Error al actualizar UbicacionGPS",e);
+            throw new ServiceException("Error al actualizar vehiculo",e);
         }
     }
 
     @Override
     public VehiculoDTO findById(Long aLong) throws ServiceException {
         try {
-            UbicacionGPS ubicacionGPS = ubicacionGPSRepository.findById(aLong).orElseThrow(() -> new ResourceNotFoundException("UbicacionGPS con ID "+aLong+" no fue encontrada"));
-            return ubicacionGPSMapper.toDTO(ubicacionGPS);
+            Vehiculo vehiculo = vehiculoRepository.findById(aLong).orElseThrow(() -> new ResourceNotFoundException("vehiculo con ID "+aLong+" no fue encontrada"));
+            return vehiculoMapper.toDTO(vehiculo);
         } catch (ResourceNotFoundException e) {
             throw (e);
         } catch (Exception e) {
-            throw new ServiceException("Error al leer el UbicacionGPS con id " + aLong, e);
+            throw new ServiceException("Error al leer el vehiculo con id " + aLong, e);
         }
     }
 
@@ -55,10 +70,10 @@ public class VehiculoServiceImpl implements VehiculoService {
         if (aLong == null) {
             throw new IllegalArgumentException("El ID no puede ser nulo");
         }
-        DetalleServicio existente = reporteRepository.findById(aLong)
-                .orElseThrow(() -> new ResourceNotFoundException("reporte no encontrado con ID: " + aLong));
+        Vehiculo existente = vehiculoRepository.findById(aLong)
+                .orElseThrow(() -> new ResourceNotFoundException("vehiculo no encontrado con ID: " + aLong));
         try{
-            reporteRepository.delete(existente);
+            vehiculoRepository.delete(existente);
         }catch (Exception e){
             throw new RuntimeException(e);
         }
@@ -66,10 +81,10 @@ public class VehiculoServiceImpl implements VehiculoService {
     @Override
     public List<VehiculoDTO> findAll() throws ServiceException {
         try {
-            List<UbicacionGPS> ubicacionGPS = ubicacionGPSRepository.findAll();
-            return ubicacionGPSMapper.toDTOs(ubicacionGPS);
+            List<Vehiculo> vehiculo = vehiculoRepository.findAll();
+            return vehiculoMapper.toDTOs(vehiculo);
         }catch (Exception e) {
-            throw new ServiceException("Error al listar los UbicacionGPS",e);
+            throw new ServiceException("Error al listar los vehiculo",e);
         }
     }
 }

@@ -33,7 +33,4 @@ public class Conductor {
     @Column(name = "LICENCIA")
     private String licencia;
 
-    @OneToMany(mappedBy = "conductorId", cascade = CascadeType.ALL, orphanRemoval = true,fetch = FetchType.EAGER)
-    @JsonIgnore
-    private List<ServicioVehiculo> servicioVehiculo = new ArrayList<>();
 }

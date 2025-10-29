@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @Data
 @Builder
 @Entity
-@Table(name = "TBL_REGISTRO_LLEGADA")
+@Table(name = "TBL_SERVICIO_VEHICULO")
 public class ServicioVehiculo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -2,9 +2,10 @@ package com.example.CU03.service.impl;
 
 import com.example.CU03.controller.exceptions.ResourceNotFoundException;
 import com.example.CU03.dto.DetalleServicioDTO;
-import com.example.CU03.entity.Conductor;
-import com.example.CU03.entity.ServicioVehiculo;
-import com.example.CU03.entity.UbicacionGPS;
+import com.example.CU03.entity.*;
+import com.example.CU03.mapper.AlmacenMapper;
+import com.example.CU03.mapper.DetalleServicioMapper;
+import com.example.CU03.repository.*;
 import com.example.CU03.service.service.DetalleServicioService;
 import org.hibernate.service.spi.ServiceException;
 import org.springframework.stereotype.Service;
@@ -12,14 +13,28 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 @Service
 public class DetalleServicioServiceImpl implements DetalleServicioService {
+    private DetalleServicioRepository detalleServicioRepository;
+    private DetalleServicioMapper detalleServicioMapper;
+    private TiendaRepository tiendaRepository;
+    private EstadoRepository estadoRepository;
+    private ServicioVehiculoRepository servicioVehiculoRepository;
+
+    public DetalleServicioServiceImpl(DetalleServicioRepository detalleServicioRepository, DetalleServicioMapper detalleServicioMapper, TiendaRepository tiendaRepository,EstadoRepository estadoRepository,ServicioVehiculoRepository servicioVehiculoRepository){
+        this.detalleServicioMapper = detalleServicioMapper;
+        this.detalleServicioRepository = detalleServicioRepository;
+        this.tiendaRepository = tiendaRepository;
+        this.estadoRepository = estadoRepository;
+        this.servicioVehiculoRepository = servicioVehiculoRepository;
+    }
+
     @Override
     public DetalleServicioDTO create(DetalleServicioDTO detalleServicioDTO) throws ServiceException {
-        if(registroDTO==null){
-            throw new IllegalArgumentException("El ServicioVehiculo no puede ser nulo.");
+        if(detalleServicioDTO==null){
+            throw new IllegalArgumentException("El detalleServicio no puede ser nulo.");
         }
         try {
-            ServicioVehiculo servicioVehiculo = registroMapper.toEntity(registroDTO);
-            return registroMapper.toDTO(registroRepository.save(servicioVehiculo));
+            DetalleServicio detalleServicio = detalleServicioMapper.toEntity(detalleServicioDTO);
+            return detalleServicioMapper.toDTO(detalleServicioRepository.save(detalleServicio));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -27,28 +42,36 @@ public class DetalleServicioServiceImpl implements DetalleServicioService {
 
     @Override
     public DetalleServicioDTO update(Long aLong, DetalleServicioDTO detalleServicioDTO) throws ServiceException {
-        if (aLong == null || registroDTO == null) {
-            throw new IllegalArgumentException("El ID y el ServicioVehiculo no pueden ser nulos");
+        if (aLong == null || detalleServicioDTO == null) {
+            throw new IllegalArgumentException("El ID y el detalleServicio no pueden ser nulos");
         }
-        ServicioVehiculo existente = registroRepository.findById(aLong)
-                .orElseThrow(() -> new ResourceNotFoundException("ServicioVehiculo no encontrado con ID: " + aLong));
+        DetalleServicio existente = detalleServicioRepository.findById(aLong)
+                .orElseThrow(() -> new ResourceNotFoundException("detalleServicio no encontrado con ID: " + aLong));
 
 
         try {
-            if(registroDTO.getConductorId()!=null){
-                Conductor conductor = conductorRepository.findById(registroDTO.getConductorId())
-                        .orElseThrow(()-> new ResourceNotFoundException("Conductores no encontrado con ID "+aLong));
-                existente.setConductorId(conductor);
+            existente.setObservaciones(detalleServicioDTO.getObservaciones());
+
+            if(detalleServicioDTO.getTiendaId()!=null){
+                Tienda tienda = tiendaRepository.findById(detalleServicioDTO.getTiendaId())
+                        .orElseThrow(()-> new ResourceNotFoundException("Tienda no encontrado con ID "+aLong));
+                existente.setTiendaId(tienda);
             }
-            if(registroDTO.getUbicacionGPSId()!=null){
-                UbicacionGPS ubicacionGPS = ubicacionGPSRepository.findById(registroDTO.getUbicacionGPSId())
-                        .orElseThrow(()-> new ResourceNotFoundException("UbicacionGPS no encontrado con ID "+aLong));
-                existente.setUbicacionGPSId(ubicacionGPS);
+            if(detalleServicioDTO.getEstadoId()!=null){
+                Estado estado = estadoRepository.findById(detalleServicioDTO.getEstadoId())
+                        .orElseThrow(()-> new ResourceNotFoundException("Estado no encontrado con ID "+aLong));
+                existente.setEstadoId(estado);
+
+            }
+            if(detalleServicioDTO.getServiciovehiculoId()!=null){
+                ServicioVehiculo serviciovehiculo = servicioVehiculoRepository.findById(detalleServicioDTO.getServiciovehiculoId())
+                        .orElseThrow(()-> new ResourceNotFoundException("Serviciovehiculo no encontrado con ID "+aLong));
+                existente.setServiciovehiculoId(serviciovehiculo);
 
             }
 
-            ServicioVehiculo actualizado = registroRepository.save(existente);
-            return registroMapper.toDTO(actualizado);
+            DetalleServicio actualizado = detalleServicioRepository.save(existente);
+            return detalleServicioMapper.toDTO(actualizado);
 
         }catch (Exception e) {
             throw new RuntimeException(e);
@@ -60,10 +83,10 @@ public class DetalleServicioServiceImpl implements DetalleServicioService {
         if (aLong == null) {
             throw new IllegalArgumentException("El ID no puede ser nulos");
         }
-        ServicioVehiculo existente = registroRepository.findById(aLong)
-                .orElseThrow(() -> new ResourceNotFoundException("ServicioVehiculo no encontrado con ID: " + aLong));
+        DetalleServicio existente = detalleServicioRepository.findById(aLong)
+                .orElseThrow(() -> new ResourceNotFoundException("detalleServicio no encontrado con ID: " + aLong));
         try {
-            return registroMapper.toDTO(existente);
+            return detalleServicioMapper.toDTO(existente);
         }catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -74,10 +97,10 @@ public class DetalleServicioServiceImpl implements DetalleServicioService {
         if (aLong == null) {
             throw new IllegalArgumentException("El ID no puede ser nulo");
         }
-        ServicioVehiculo existente = registroRepository.findById(aLong)
-                .orElseThrow(() -> new ResourceNotFoundException("ServicioVehiculo no encontrado con ID: " + aLong));
+        DetalleServicio existente = detalleServicioRepository.findById(aLong)
+                .orElseThrow(() -> new ResourceNotFoundException("DetalleServicio no encontrado con ID: " + aLong));
         try{
-            registroRepository.delete(existente);
+            detalleServicioRepository.delete(existente);
         }catch (Exception e){
             throw new RuntimeException(e);
         }
@@ -85,13 +108,13 @@ public class DetalleServicioServiceImpl implements DetalleServicioService {
 
     @Override
     public List<DetalleServicioDTO> findAll() throws ServiceException {
-        List<ServicioVehiculo> servicioVehiculo = registroRepository.findAll();
-        if (servicioVehiculo.isEmpty()) {
-            throw new ResourceNotFoundException("No se encontraron registros ");
+        List<DetalleServicio> detalleServicio = detalleServicioRepository.findAll();
+        if (detalleServicio.isEmpty()) {
+            throw new ResourceNotFoundException("No se encontraron detalleServicio ");
         }
 
-        return servicioVehiculo.stream()
-                .map(registroMapper::toDTO)
+        return detalleServicio.stream()
+                .map(detalleServicioMapper::toDTO)
                 .toList();
     }
 }
