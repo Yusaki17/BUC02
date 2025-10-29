@@ -35,5 +35,5 @@ public class Conductor {
 
     @OneToMany(mappedBy = "conductorId", cascade = CascadeType.ALL, orphanRemoval = true,fetch = FetchType.EAGER)
     @JsonIgnore
-    private List<Registro> registro = new ArrayList<>();
+    private List<ServicioVehiculo> servicioVehiculo = new ArrayList<>();
 }

@@ -2,13 +2,11 @@ package com.example.CU03.service.impl;
 
 import com.example.CU03.controller.exceptions.ResourceNotFoundException;
 import com.example.CU03.dto.ConductorDTO;
-import com.example.CU03.dto.RegistroDTO;
 import com.example.CU03.entity.Conductor;
-import com.example.CU03.entity.Registro;
+import com.example.CU03.entity.ServicioVehiculo;
 import com.example.CU03.entity.UbicacionGPS;
 import com.example.CU03.mapper.ConductorMapper;
 import com.example.CU03.repository.ConductorRepository;
-import com.example.CU03.repository.RegistroRepository;
 import com.example.CU03.repository.UbicacionGPSRepository;
 import com.example.CU03.service.service.ConductorService;
 import jakarta.transaction.Transactional;
@@ -21,69 +19,23 @@ import java.util.List;
 public class ConductorServiceImpl implements ConductorService {
     private ConductorRepository conductorRepository;
     private ConductorMapper conductorMapper;
-    private RegistroRepository registroRepository;
-    private UbicacionGPSRepository ubicacionGPSRepository;
 
-    public ConductorServiceImpl(ConductorMapper conductorMapper, ConductorRepository conductorRepository,
-                                RegistroRepository registroRepository, UbicacionGPSRepository ubicacionGPSRepository){
+    public ConductorServiceImpl(ConductorMapper conductorMapper, ConductorRepository conductorRepository){
         this.conductorMapper = conductorMapper;
         this.conductorRepository = conductorRepository;
-        this.registroRepository = registroRepository;
-        this.ubicacionGPSRepository = ubicacionGPSRepository;
     }
 
     @Override
-    @Transactional
     public ConductorDTO create(ConductorDTO conductorDTO) throws ServiceException {
-        if(conductorDTO == null){
-            throw new IllegalArgumentException("El Conductor no puede ser nulo.");
-        }
-
         try {
-            // Convertir DTO a entidad (sin registros)
-            Conductor conductor = conductorMapper.toEntity(conductorDTO);
-
-            // Guardar el conductor primero
-            conductor = conductorRepository.save(conductor);
-
-            // Procesar los registros si existen
-            if(conductorDTO.getRegistro() != null && !conductorDTO.getRegistro().isEmpty()) {
-                for(RegistroDTO registroDTO : conductorDTO.getRegistro()) {
-                    Registro registro = new Registro();
-
-                    // Asignar el conductor ya guardado
-                    registro.setConductorId(conductor);
-
-                    // Mapear campos del registro desde el DTO
-                    registro.setFechahoraingreso(registroDTO.getFechahoraingreso());
-                    registro.setEstado(registroDTO.getEstado());
-                    registro.setObservaciones(registroDTO.getObservaciones());
-
-                    // Asignar ubicación GPS si existe
-                    if(registroDTO.getUbicacionGPSId() != null) {
-                        UbicacionGPS ubicacionGPS = ubicacionGPSRepository.findById(registroDTO.getUbicacionGPSId())
-                                .orElseThrow(() -> new ResourceNotFoundException(
-                                        "Ubicación GPS no encontrada con ID: " + registroDTO.getUbicacionGPSId()));
-                        registro.setUbicacionGPSId(ubicacionGPS);
-                    }
-
-                    conductor.getRegistro().add(registro);
-                }
-
-                // Guardar con los registros (cascade los persistirá)
-                conductor = conductorRepository.save(conductor);
-            }
-
-            return conductorMapper.toDTO(conductor);
-
-        } catch (ResourceNotFoundException e) {
-            throw e;
+            UbicacionGPS ubicacionGPS = ubicacionGPSMapper.toEntity(ubicacionGPSDTO);
+            UbicacionGPS ubicacionGPSSaved = ubicacionGPSRepository.save(ubicacionGPS);
+            return ubicacionGPSMapper.toDTO(ubicacionGPSSaved);
         } catch (Exception e) {
-            throw new RuntimeException("Error al crear conductor: " + e.getMessage(), e);
+            throw new ServiceException("Error al crear ubicacionGPS", e);
         }
     }
     @Override
-    @Transactional
     public ConductorDTO update(Long aLong, ConductorDTO conductorDTO) throws ServiceException {
         if (aLong == null || conductorDTO == null) {
             throw new IllegalArgumentException("El ID y el Conductor no pueden ser nulos");
@@ -103,26 +55,26 @@ public class ConductorServiceImpl implements ConductorService {
             if(conductorDTO.getRegistro() != null && !conductorDTO.getRegistro().isEmpty()) {
 
                 for(RegistroDTO registroDTO : conductorDTO.getRegistro()) {
-                    Registro registro;
+                    ServicioVehiculo servicioVehiculo;
 
                     // Si tiene ID, buscar el existente y ACTUALIZARLO (NO ELIMINARLO)
                     if(registroDTO.getId() != null) {
-                        registro = registroRepository.findById(registroDTO.getId())
+                        servicioVehiculo = registroRepository.findById(registroDTO.getId())
                                 .orElseThrow(() -> new ResourceNotFoundException(
-                                        "Registro no encontrado con ID: " + registroDTO.getId()));
+                                        "ServicioVehiculo no encontrado con ID: " + registroDTO.getId()));
 
-                        // Actualizar campos del registro existente
-                        registro.setFechahoraingreso(registroDTO.getFechahoraingreso());
-                        registro.setEstado(registroDTO.getEstado());
-                        registro.setObservaciones(registroDTO.getObservaciones());
+                        // Actualizar campos del servicioVehiculo existente
+                        servicioVehiculo.setFechahoraingreso(registroDTO.getFechahoraingreso());
+                        servicioVehiculo.setEstado(registroDTO.getEstado());
+                        servicioVehiculo.setObservaciones(registroDTO.getObservaciones());
 
                     } else {
                         // Si NO tiene ID, crear uno nuevo
-                        registro = new Registro();
-                        registro.setFechahoraingreso(registroDTO.getFechahoraingreso());
-                        registro.setEstado(registroDTO.getEstado());
-                        registro.setObservaciones(registroDTO.getObservaciones());
-                        registro.setConductorId(existente);
+                        servicioVehiculo = new ServicioVehiculo();
+                        servicioVehiculo.setFechahoraingreso(registroDTO.getFechahoraingreso());
+                        servicioVehiculo.setEstado(registroDTO.getEstado());
+                        servicioVehiculo.setObservaciones(registroDTO.getObservaciones());
+                        servicioVehiculo.setConductorId(existente);
                     }
 
                     // Actualizar la ubicación GPS si existe
@@ -130,12 +82,12 @@ public class ConductorServiceImpl implements ConductorService {
                         UbicacionGPS ubicacionGPS = ubicacionGPSRepository.findById(registroDTO.getUbicacionGPSId())
                                 .orElseThrow(() -> new ResourceNotFoundException(
                                         "Ubicación GPS no encontrada con ID: " + registroDTO.getUbicacionGPSId()));
-                        registro.setUbicacionGPSId(ubicacionGPS);
+                        servicioVehiculo.setUbicacionGPSId(ubicacionGPS);
                     }
 
                     // Solo agregar si es nuevo (si no estaba en la lista)
                     if(registroDTO.getId() == null) {
-                        existente.getRegistro().add(registro);
+                        existente.getServicioVehiculo().add(servicioVehiculo);
                     }
                     // Si tiene ID, ya está en la lista, solo se actualizó
                 }

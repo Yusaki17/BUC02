@@ -4,17 +4,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
-
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
-public class RegistroDTO {
+public class DetalleServicioDTO {
     private Long id;
-    private LocalDateTime fechahoraingreso;
-    private String estado;
     private String observaciones;
-    private Long conductorId;
-    private Long ubicacionGPSId;
+    private Long tiendaId;
+    private Long EstadoId;
+    private Long serviciovehiculoId;
 
 }

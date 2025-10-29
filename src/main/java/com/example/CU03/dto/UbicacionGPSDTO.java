@@ -12,4 +12,6 @@ public class UbicacionGPSDTO {
     private String distrito;
     private String cordenadas;
     private String direccion;
+    private Long   serviciovehiculoId;
+    private Long   detalleservicioId;
 }

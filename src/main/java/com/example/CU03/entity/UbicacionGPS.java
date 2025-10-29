@@ -22,6 +22,14 @@ public class UbicacionGPS {
     @Column(name = "CORDENADAS")
     private String cordenadas;
 
-    @Column(name = "DIRECCION")
+    @Column(name = "UBICACION")
     private String direccion;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "SERVICIO_VEHICULO_ID")
+    private Conductor serviciovehiculoId;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "DETALLE_SERVICIO_ID")
+    private Conductor detalleservicioId;
 }

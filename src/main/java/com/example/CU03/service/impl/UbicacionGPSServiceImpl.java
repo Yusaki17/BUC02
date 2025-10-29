@@ -2,6 +2,7 @@ package com.example.CU03.service.impl;
 
 import com.example.CU03.controller.exceptions.ResourceNotFoundException;
 import com.example.CU03.dto.UbicacionGPSDTO;
+import com.example.CU03.entity.DetalleServicio;
 import com.example.CU03.entity.UbicacionGPS;
 import com.example.CU03.mapper.UbicacionGPSMapper;
 import com.example.CU03.repository.UbicacionGPSRepository;
@@ -62,26 +63,15 @@ public class UbicacionGPSServiceImpl implements UbicacionGPSService  {
 
     @Override
     public void deleteById(Long id) {
-        try {
-            // 1️⃣ Verificar si existe
-            if (!ubicacionGPSRepository.existsById(id)) {
-                throw new ResourceNotFoundException("Ubicación GPS con ID " + id + " no fue encontrada.");
-            }
-
-            // 2️⃣ Intentar eliminar por ID
-            ubicacionGPSRepository.deleteById(id);
-
-        } catch (DataIntegrityViolationException e) {
-            // 3️⃣ Error de integridad referencial (por ejemplo, está usada en 'Registro')
-            throw new ServiceException(
-                    "No se puede eliminar la Ubicación GPS con ID " + id +
-                            " porque está relacionada con otros registros (p. ej., en TBL_REGISTRO_LLEGADA).", e
-            );
-        } catch (ResourceNotFoundException e) {
-            throw e; // repropaga tal cual
-        } catch (Exception e) {
-            // 4️⃣ Cualquier otro error inesperado
-            throw new ServiceException("Error al eliminar la Ubicación GPS con ID " + id, e);
+        if (aLong == null) {
+            throw new IllegalArgumentException("El ID no puede ser nulo");
+        }
+        DetalleServicio existente = reporteRepository.findById(aLong)
+                .orElseThrow(() -> new ResourceNotFoundException("reporte no encontrado con ID: " + aLong));
+        try{
+            reporteRepository.delete(existente);
+        }catch (Exception e){
+            throw new RuntimeException(e);
         }
     }
     @Override

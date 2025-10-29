@@ -1,19 +1,16 @@
 package com.example.CU03.dto;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
+import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
-public class ReporteDTO {
+public class TiendaDTO {
     private Long id;
-    private LocalDate fechareporte;
-    private String codigoreporte;
-    private String estado;
-    private Long registroId;
-
+    private String nombre;
+    private String direccion;
+    private String telefono;
 }
